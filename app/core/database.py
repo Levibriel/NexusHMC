@@ -1,96 +1,92 @@
-import os
+"""Gestión del pool de conexiones PostgreSQL con control de concurrencia."""
 import logging
-from contextlib import contextmanager
-import psycopg2
-import time
 import threading
+from contextlib import contextmanager
 from psycopg2.pool import ThreadedConnectionPool
-from dotenv import load_dotenv
 
-load_dotenv()
+from app.core.config import (
+    DB_HOST,
+    DB_MAX_CONN,
+    DB_MIN_CONN,
+    DB_NAME,
+    DB_PASS,
+    DB_PORT,
+    DB_TIMEOUT,
+    DB_USER,
+)
+
 logger = logging.getLogger(__name__)
-# Semáforo para serializar el acceso a la única conexión física permitida
-_db_lock = threading.Lock()
 
-# Configuración leída de variables de entorno o valores por defecto
-DB_HOST = os.getenv("DB_HOST", "10.9.201.248")
-DB_PORT = os.getenv("DB_PORT", "5432")
-DB_NAME = os.getenv("DB_NAME", "RSP")
-DB_USER = os.getenv("DB_USER", "fgonzales")
-DB_PASS = os.getenv("DB_PASS", "fgonzales26")
+_max_conn = max(1, DB_MAX_CONN)
+_min_conn = max(1, min(DB_MIN_CONN, _max_conn))
+# Semáforo acotado al tamaño del pool para evitar 'connection pool exhausted'
+_db_semaphore = threading.BoundedSemaphore(_max_conn)
+db_pool: ThreadedConnectionPool | None = None
 
-try:
-    # ThreadedConnectionPool garantiza concurrencia segura para FastAPI/Uvicorn
-    db_pool = ThreadedConnectionPool(
-        minconn=int(os.getenv("DB_MIN_CONN", "1")),
-        maxconn=int(os.getenv("DB_MAX_CONN", "1")),
-        host=DB_HOST,
-        port=DB_PORT,
-        dbname=DB_NAME,
-        user=DB_USER,
-        password=DB_PASS,
-        connect_timeout=int(os.getenv("DB_TIMEOUT", "10"))
-    )
-    logger.info("Pool de conexiones a PostgreSQL (RSP) inicializado exitosamente.")
-except Exception as e:
-    logger.error(f"Error al inicializar pool de conexiones: {e}")
-    db_pool = None
+
+def init_pool() -> ThreadedConnectionPool | None:
+    """Inicializa el pool de conexiones si aún no existe."""
+    global db_pool
+    if db_pool is not None:
+        return db_pool
+
+    if not all([DB_HOST, DB_NAME, DB_USER, DB_PASS]):
+        logger.warning(
+            "Variables de entorno de BD incompletas (DB_HOST, DB_NAME, DB_USER, DB_PASS). "
+            "Pool no inicializado."
+        )
+        return None
+
+    try:
+        db_pool = ThreadedConnectionPool(
+            minconn=_min_conn,
+            maxconn=_max_conn,
+            host=DB_HOST,
+            port=DB_PORT,
+            dbname=DB_NAME,
+            user=DB_USER,
+            password=DB_PASS,
+            connect_timeout=DB_TIMEOUT,
+        )
+        logger.info("Pool de conexiones PostgreSQL (%s) inicializado (maxconn=%s).", DB_NAME, _max_conn)
+    except Exception as exc:
+        logger.error("Error al inicializar pool de conexiones: %s", exc)
+        db_pool = None
+    return db_pool
+
+
+def close_pool() -> None:
+    """Cierra todas las conexiones del pool al detener la aplicación."""
+    global db_pool
+    if db_pool is not None:
+        db_pool.closeall()
+        db_pool = None
+        logger.info("Pool de conexiones PostgreSQL cerrado limpiamente.")
 
 
 @contextmanager
 def get_db_connection(timeout: float = 10.0):
-    """
-    Context manager que serializa el acceso a la BD cuando maxconn es muy bajo (1 o 2).
-    Espera en cola hasta que la conexión quede libre, evitando 'connection pool exhausted'.
-    """
-    if db_pool is None:
+    """Context manager que garantiza retorno de conexión y control de concurrencia del pool."""
+    pool = db_pool or init_pool()
+    if pool is None:
         raise RuntimeError("El pool de base de datos no está inicializado.")
 
-    inicio = time.time()
-    adquirido = _db_lock.acquire(timeout=timeout)
+    adquirido = _db_semaphore.acquire(timeout=timeout)
     if not adquirido:
         raise TimeoutError("Tiempo de espera agotado esperando conexión a la base de datos.")
 
     conn = None
     try:
-        conn = db_pool.getconn()
+        conn = pool.getconn()
         yield conn
     except Exception:
         if conn and not conn.closed:
             conn.rollback()
         raise
     finally:
-        if conn is not None and db_pool is not None:
+        if conn is not None:
             try:
-                db_pool.putconn(conn)
-            except Exception:
-                pass
-        _db_lock.release()
-
-
-def get_connection():
-    """Obtención manual de conexión (requiere release_connection)."""
-    if db_pool is None:
-        raise RuntimeError("El pool de base de datos no está inicializado.")
-    return db_pool.getconn()
-
-
-def release_connection(conn):
-    """Devuelve la conexión manual al pool."""
-    if db_pool and conn:
-        db_pool.putconn(conn)
-
-
-def close_pool():
-    """Cierra todas las conexiones del pool al detener la aplicación."""
-    if db_pool:
-        db_pool.closeall()
-        logger.info("Pool de conexiones cerrado limpiamente.")
-
-
-
-
-
-
-
-
+                pool.putconn(conn)
+            except Exception as exc:
+                logger.warning("No se pudo devolver conexión al pool: %s", exc)
+        _db_semaphore.release()

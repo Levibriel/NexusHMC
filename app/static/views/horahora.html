@@ -1,5 +1,35 @@
 <!-- app/static/views/monitoreo_horahora.html -->
-<div id="view-monitoreo" class="flex flex-col gap-1.5">
+<div id="view-monitoreo" class="flex flex-col gap-2">
+
+    <!-- BARRA DE SUB-PESTAÑAS HORA A HORA -->
+    <div class="bg-white dark:bg-slate-900 rounded-xl shadow-sm border border-slate-200 dark:border-slate-800 px-3 py-2 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+            <i data-lucide="activity" class="w-4 h-4 text-[#FFC800] flex-shrink-0"></i>
+            <span class="text-xs font-bold text-slate-700 dark:text-slate-200 uppercase tracking-wider">
+                Monitoreo Hora a Hora<span id="horahora-titulo-fecha" class="font-semibold normal-case text-slate-500 dark:text-slate-400"></span>
+            </span>
+        </div>
+        <div class="flex items-center gap-1.5">
+            <button
+                id="horahora-tab-btn-monitoreo"
+                onclick="HoraHoraModule.cambiarTab('monitoreo')"
+                class="px-3 py-1 rounded-lg text-xs font-bold whitespace-nowrap flex items-center gap-1.5 transition-colors bg-[#0B2545] text-white dark:bg-[#FFC800] dark:text-[#07182E] cursor-pointer"
+            >
+                <i data-lucide="layout-dashboard" class="w-3.5 h-3.5"></i>
+                <span>Monitoreo</span>
+            </button>
+            <button
+                id="horahora-tab-btn-kpis"
+                onclick="HoraHoraModule.cambiarTab('kpis')"
+                class="px-3 py-1 rounded-lg text-xs font-bold whitespace-nowrap flex items-center gap-1.5 transition-colors bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700 cursor-pointer"
+            >
+                <i data-lucide="trending-up" class="w-3.5 h-3.5"></i>
+                <span>KPIs por Flota</span>
+            </button>
+        </div>
+    </div>
+
+    <div id="horahora-panel-monitoreo" class="flex flex-col gap-1.5">
 
     <!-- GRILLA DE 4 TARJETAS -->
     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -73,7 +103,7 @@
                     <span class="text-slate-700 dark:text-slate-300 flex items-center">
                         <span class="w-2 h-2 rounded-full bg-emerald-500 mr-1.5"></span>CAEX Disponibles: 
                     </span>
-                    <span id="card3-caex-status" class="text-emerald-600 dark:text-emerald-400 font-bold">-- / 14</span>
+                    <span id="card3-caex-status" class="text-emerald-600 dark:text-emerald-400 font-bold">-- / 15</span>
                 </div>
                 <div class="flex items-center justify-start gap-1.5 font-semibold">
                     <span class="text-slate-700 dark:text-slate-300 flex items-center">
@@ -130,56 +160,160 @@
                 <span class="flex items-center"><span class="w-3 h-3 bg-amber-400 rounded-sm mr-1"></span> Plan</span>
             </div>
         </div>
-        <div class="relative h-64 md:h-50 w-full">
+        <div class="relative h-64 w-full">
             <canvas id="seagullChart"></canvas>
         </div>
     </div>
 
-    <!-- TABLAS DE CARGUÍO Y TRANSPORTE -->
-    <div class="grid grid-cols-1 gap-1.5">       
-        <!-- Tabla Carguío -->
-        <div class="bg-white dark:bg-slate-900 p-2 rounded-xl shadow-sm border border-slate-200 dark:border-slate-800 flex flex-col">
-            <div class="flex items-center justify-between mb-2">
-                <h4 class="text-xs font-bold text-slate-800 dark:text-white flex items-center">
-                    <img src="/static/img/fel.svg" class="w-6 h-6 mr-1.5 flex-shrink-0 dark:invert" alt="Carguío">
-                    <span>Carguío Fase 15 B (Real / Plan)</span>
-                </h4>
-                <span id="carguio-badge-summary" class="text-[10px] text-emerald-600 font-bold bg-emerald-50 dark:bg-emerald-950 px-2 py-0.5 rounded flex items-center space-x-1">
-                    <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
-                    <span>Cargando...</span>
-                </span>
+    <!-- GRÁFICO APILADO POR TIPO DE MATERIAL -->
+    <div class="bg-white dark:bg-slate-900 p-1.5 rounded-xl shadow-sm border border-slate-200 dark:border-slate-800">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+            <h3 class="text-xs font-bold text-slate-800 dark:text-white flex items-center font-sans">
+                <i data-lucide="layers" class="w-5 h-5 text-hmcBlue dark:text-amber-400 mr-1.5"></i>
+                <span>Distribución Horaria por Tipo de Material — Fase 15 B</span>
+            </h3>
+            <div class="flex flex-wrap items-center gap-3 text-[11px] font-semibold text-slate-700 dark:text-slate-300">
+                <span class="flex items-center"><span class="w-3 h-3 bg-emerald-500 rounded-sm mr-1"></span> Mineral</span>
+                <span class="flex items-center"><span class="w-3 h-3 bg-[#FFC800] rounded-sm mr-1"></span> Marginal</span>
+                <span class="flex items-center"><span class="w-3 h-3 bg-[#0B2545] dark:bg-blue-700 rounded-sm mr-1"></span> Lastre</span>
+                <span class="flex items-center"><span class="w-3 h-3 bg-orange-500 rounded-sm mr-1"></span> Remanejo</span>
+                <span id="legend-material-otros" class="hidden flex items-center"><span class="w-3 h-3 bg-violet-500 rounded-sm mr-1"></span> Otros</span>
             </div>
-            <div class="overflow-x-auto w-full -mx-2 sm:mx-0 px-2 sm:px-0">
-                <table class="w-full text-left text-xs whitespace-nowrap min-w-[540px]">
-                    <thead class="bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-slate-300 uppercase font-semibold">
-                        <tr>
-                            <th class="py-1.5 px-2 font-bold">Equipo</th>
-                            <th class="py-1.5 px-2 text-center font-bold">Estatus</th>
-                            <th class="py-1.5 px-2 text-center font-bold">Disponibilidad</th>
-                            <th class="py-1.5 px-2 text-center font-bold">Utilización</th>
-                            <th class="py-1.5 px-2 text-center font-bold">Rendimiento</th>
-                            <th class="py-1.5 px-2 text-right font-bold">Tonelaje</th>
-                        </tr>
-                    </thead>
-                    <tbody id="carguio-tbody" class="divide-y divide-slate-100 dark:divide-slate-800 font-medium"></tbody>
-                    <tfoot id="carguio-tfoot" class="bg-slate-100 dark:bg-slate-800 font-bold border-t border-slate-200 dark:border-slate-700"></tfoot>
-                </table>
+        </div>
+        <div class="relative h-64 w-full">
+            <canvas id="materialHourlyChart"></canvas>
+        </div>
+    </div>
+    </div>
+
+    <!-- SUB-PESTAÑA 2: KPIs POR FLOTA / EQUIPO HORA A HORA -->
+    <div id="horahora-panel-kpis" class="hidden flex flex-col gap-2">
+        <!-- Barra Superior Compacta: Filtros de Flota/Equipo + Resumen Real/Plan -->
+        <div class="bg-white dark:bg-slate-900 px-3 py-2.5 rounded-xl shadow-sm border border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex flex-wrap items-center gap-2">
+                <div id="kpi-flota-pills" class="flex flex-wrap items-center gap-1.5">
+                    <button type="button" data-fleet="CAEX" onclick="HoraHoraModule.seleccionarFlota('CAEX')" class="kpi-fleet-btn px-2.5 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 whitespace-nowrap bg-[#0B2545] text-white dark:bg-[#FFC800] dark:text-[#07182E] transition cursor-pointer">
+                        <span>CAEX</span>
+                        <span class="text-[10px] opacity-80">15</span>
+                    </button>
+                    <button type="button" data-fleet="CAT 775" onclick="HoraHoraModule.seleccionarFlota('CAT 775')" class="kpi-fleet-btn px-2.5 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 whitespace-nowrap bg-slate-100 text-slate-700 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700 transition cursor-pointer">
+                        <span>CAT 775</span>
+                        <span class="text-[10px] opacity-75">13</span>
+                    </button>
+                    <button type="button" data-fleet="CAT 777" onclick="HoraHoraModule.seleccionarFlota('CAT 777')" class="kpi-fleet-btn px-2.5 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 whitespace-nowrap bg-slate-100 text-slate-700 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700 transition cursor-pointer">
+                        <span>CAT 777</span>
+                        <span class="text-[10px] opacity-75">2</span>
+                    </button>
+                    <button type="button" data-fleet="WA600" onclick="HoraHoraModule.seleccionarFlota('WA600')" class="kpi-fleet-btn px-2.5 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 whitespace-nowrap bg-slate-100 text-slate-700 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700 transition cursor-pointer">
+                        <span>WA600</span>
+                        <span class="text-[10px] opacity-75">L03–L04</span>
+                    </button>
+                    <button type="button" data-fleet="CAT 992" onclick="HoraHoraModule.seleccionarFlota('CAT 992')" class="kpi-fleet-btn px-2.5 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 whitespace-nowrap bg-slate-100 text-slate-700 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700 transition cursor-pointer">
+                        <span>CAT 992</span>
+                        <span class="text-[10px] opacity-75">L05–L06</span>
+                    </button>
+                </div>
+
+                <select
+                    id="kpi-flota-equipo-select"
+                    onchange="HoraHoraModule.seleccionarEquipo(this.value)"
+                    class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-400"
+                >
+                    <option value="ALL">Toda la flota</option>
+                </select>
+            </div>
+
+            <!-- Resumen del Turno Inline (Real / Plan) -->
+            <div class="flex flex-wrap items-center gap-2">
+                <div class="px-2.5 py-1 rounded-lg bg-slate-50 dark:bg-slate-800/70 border border-slate-100 dark:border-slate-800 flex items-center gap-2">
+                    <span class="text-xs font-bold text-slate-700 dark:text-slate-200 flex items-center gap-1">
+                        <span class="w-2.5 h-2.5 rounded-sm bg-[#FFC800]"></span>DF
+                    </span>
+                    <span id="kpi-resumen-df" class="text-xs sm:text-sm font-black text-amber-500 dark:text-[#FFC800]">--%</span>
+                    <span id="kpi-resumen-df-diff" class="text-[10px] font-bold"></span>
+                    <span id="kpi-resumen-df-plan" class="text-[10px] font-medium text-slate-400 border-l border-slate-200 dark:border-slate-700 pl-1.5">Plan: --</span>
+                </div>
+                <div class="px-2.5 py-1 rounded-lg bg-slate-50 dark:bg-slate-800/70 border border-slate-100 dark:border-slate-800 flex items-center gap-2">
+                    <span class="text-xs font-bold text-slate-700 dark:text-slate-200 flex items-center gap-1">
+                        <span class="w-2.5 h-2.5 rounded-sm bg-emerald-500"></span>UEBD
+                    </span>
+                    <span id="kpi-resumen-uebd" class="text-xs sm:text-sm font-black text-emerald-600 dark:text-emerald-400">--%</span>
+                    <span id="kpi-resumen-uebd-diff" class="text-[10px] font-bold"></span>
+                    <span id="kpi-resumen-uebd-plan" class="text-[10px] font-medium text-slate-400 border-l border-slate-200 dark:border-slate-700 pl-1.5">Plan: --</span>
+                </div>
+                <div class="px-2.5 py-1 rounded-lg bg-slate-50 dark:bg-slate-800/70 border border-slate-100 dark:border-slate-800 flex items-center gap-2">
+                    <span class="text-xs font-bold text-slate-700 dark:text-slate-200 flex items-center gap-1">
+                        <span class="w-2.5 h-2.5 rounded-sm bg-[#0B2545] dark:bg-blue-600"></span>Rend.
+                    </span>
+                    <span id="kpi-resumen-rend" class="text-xs sm:text-sm font-black text-[#0B2545] dark:text-blue-400">-- t/h</span>
+                    <span id="kpi-resumen-rend-diff" class="text-[10px] font-bold"></span>
+                    <span id="kpi-resumen-rend-plan" class="text-[10px] font-medium text-slate-400 border-l border-slate-200 dark:border-slate-700 pl-1.5">Plan: --</span>
+                </div>
             </div>
         </div>
 
-        <!-- Tabla Transporte -->
+        <!-- Gráfico Dinámico Ancho Completo (Altura proporcionada igual que Gaviota) -->
         <div class="bg-white dark:bg-slate-900 p-2 rounded-xl shadow-sm border border-slate-200 dark:border-slate-800 flex flex-col">
-            <div class="flex items-center justify-between mb-2">
-                <h4 class="text-xs font-bold text-slate-800 dark:text-white flex items-center">
-                    <img src="/static/img/caex.svg" class="w-6 h-6 mr-1.5 flex-shrink-0 dark:invert" alt="Transporte">
-                    <span>Transporte (Real / Plan)</span>
-                </h4>
-                <span id="transporte-badge-summary" class="text-[10px] text-emerald-600 font-bold bg-emerald-50 dark:bg-emerald-950 px-2 py-0.5 rounded flex items-center space-x-1">
-                    <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
-                    <span>Cargando...</span>
-                </span>
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                <h3 id="kpi-flota-chart-title" class="text-xs font-bold text-slate-800 dark:text-white flex items-center font-sans">
+                    <i data-lucide="bar-chart-3" class="w-5 h-5 text-hmcBlue dark:text-amber-400 mr-1.5"></i>
+                    <span>Evolución Hora a Hora — Flota CAEX</span>
+                </h3>
+                <div class="flex items-center space-x-3 text-[11px] font-semibold text-slate-700 dark:text-slate-300">
+                    <span class="flex items-center"><span class="w-3 h-3 bg-[#FFC800] rounded-sm mr-1"></span> DF (%)</span>
+                    <span class="flex items-center"><span class="w-3 h-3 bg-emerald-500 rounded-sm mr-1"></span> UEBD (%)</span>
+                    <span class="flex items-center"><span class="w-3 h-3 bg-[#0B2545] dark:bg-blue-700 rounded-sm mr-1"></span> Rendimiento (t/h)</span>
+                </div>
             </div>
-            <div class="overflow-x-auto w-full -mx-2 sm:mx-0 px-2 sm:px-0">
+
+            <div class="relative h-64 w-full flex items-center justify-center">
+                <div id="spinner-kpi-flotas" class="hidden absolute inset-0 flex flex-col items-center justify-center bg-white/75 dark:bg-slate-900/75 z-10 rounded-lg">
+                    <div class="w-8 h-8 border-4 border-amber-500 border-t-transparent rounded-full animate-spin"></div>
+                    <span class="text-[11px] font-bold text-slate-600 dark:text-slate-300 mt-2">Cargando KPIs hora a hora...</span>
+                </div>
+                <canvas id="fleetHourlyKpiChart"></canvas>
+            </div>
+        </div>
+
+        <!-- TABLA ÚNICA CONMUTABLE (SINCRONIZADA CON LA FLOTA) -->
+        <div class="bg-white dark:bg-slate-900 p-3 rounded-xl shadow-sm border border-slate-200 dark:border-slate-800 flex flex-col">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5 pb-2 border-b border-slate-100 dark:border-slate-800">
+                <div class="flex items-center gap-2">
+                    <div class="inline-flex rounded-lg bg-slate-100 dark:bg-slate-800 p-0.5">
+                        <button
+                            type="button"
+                            id="kpi-tabla-btn-transporte"
+                            onclick="HoraHoraModule.cambiarTablaKpi('transporte')"
+                            class="px-3 py-1 rounded-md text-xs font-bold flex items-center gap-1.5 transition bg-[#0B2545] text-white dark:bg-[#FFC800] dark:text-[#07182E] cursor-pointer"
+                        >
+                            <img src="/static/img/caex.svg" class="w-4 h-4 dark:invert" alt="Transporte">
+                            <span>Transporte (Real / Plan)</span>
+                        </button>
+                        <button
+                            type="button"
+                            id="kpi-tabla-btn-carguio"
+                            onclick="HoraHoraModule.cambiarTablaKpi('carguio')"
+                            class="px-3 py-1 rounded-md text-xs font-bold flex items-center gap-1.5 transition text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white cursor-pointer"
+                        >
+                            <img src="/static/img/fel.svg" class="w-4 h-4 dark:invert" alt="Carguío">
+                            <span>Carguío Fase 15 B (Real / Plan)</span>
+                        </button>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2">
+                    <span id="transporte-badge-summary" class="text-[10px] text-emerald-600 font-bold bg-emerald-50 dark:bg-emerald-950 px-2 py-0.5 rounded flex items-center space-x-1">
+                        <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                        <span>Cargando...</span>
+                    </span>
+                    <span id="carguio-badge-summary" class="hidden text-[10px] text-emerald-600 font-bold bg-emerald-50 dark:bg-emerald-950 px-2 py-0.5 rounded flex items-center space-x-1">
+                        <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                        <span>Cargando...</span>
+                    </span>
+                </div>
+            </div>
+
+            <!-- Contenedor Tabla Transporte -->
+            <div id="kpi-tabla-wrap-transporte" class="overflow-x-auto w-full -mx-2 sm:mx-0 px-2 sm:px-0">
                 <table class="w-full text-left text-xs whitespace-nowrap min-w-[540px]">
                     <thead class="bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-slate-300 uppercase font-semibold">
                         <tr>
@@ -193,6 +327,24 @@
                     </thead>
                     <tbody id="transporte-tbody" class="divide-y divide-slate-100 dark:divide-slate-800 font-medium"></tbody>
                     <tfoot id="transporte-tfoot" class="bg-slate-100 dark:bg-slate-800 font-bold border-t border-slate-200 dark:border-slate-700"></tfoot>
+                </table>
+            </div>
+
+            <!-- Contenedor Tabla Carguío -->
+            <div id="kpi-tabla-wrap-carguio" class="hidden overflow-x-auto w-full -mx-2 sm:mx-0 px-2 sm:px-0">
+                <table class="w-full text-left text-xs whitespace-nowrap min-w-[540px]">
+                    <thead class="bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-slate-300 uppercase font-semibold">
+                        <tr>
+                            <th class="py-1.5 px-2 font-bold">Equipo</th>
+                            <th class="py-1.5 px-2 text-center font-bold">Estatus</th>
+                            <th class="py-1.5 px-2 text-center font-bold">Disponibilidad</th>
+                            <th class="py-1.5 px-2 text-center font-bold">Utilización</th>
+                            <th class="py-1.5 px-2 text-center font-bold">Rendimiento</th>
+                            <th class="py-1.5 px-2 text-right font-bold">Tonelaje</th>
+                        </tr>
+                    </thead>
+                    <tbody id="carguio-tbody" class="divide-y divide-slate-100 dark:divide-slate-800 font-medium"></tbody>
+                    <tfoot id="carguio-tfoot" class="bg-slate-100 dark:bg-slate-800 font-bold border-t border-slate-200 dark:border-slate-700"></tfoot>
                 </table>
             </div>
         </div>
@@ -252,7 +404,7 @@
             <div class="bg-slate-50 dark:bg-slate-900/60 p-4 rounded-xl border border-slate-200 dark:border-slate-800 relative">
                 <div class="flex items-center justify-between mb-3">
                     <h3 class="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">
-                        Timeline ASARCO por Equipo (Turno Completo - 19 Equipos)
+                        Timeline ASARCO por Equipo (Turno Completo - 20 Equipos)
                     </h3>
                     <span class="text-[10px] px-2 py-0.5 rounded bg-blue-100 text-blue-700 dark:bg-blue-500/20 dark:text-blue-400 font-bold">Base 12 Horas</span>
                 </div>

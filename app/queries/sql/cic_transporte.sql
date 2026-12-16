@@ -19,14 +19,16 @@ WITH parametros AS (
     ventana_base AS (
         SELECT 
             CASE 
-                WHEN p_turno_real = 'A'               THEN p_fecha_inicio + TIME '08:00:00'
-                WHEN p_turno_real = 'B'               THEN p_fecha_inicio + TIME '20:00:00'
-                WHEN p_turno_real IN ('A+B', 'INTER') THEN p_fecha_inicio + TIME '08:00:00'
+                WHEN p_turno_real = 'A'     THEN p_fecha_inicio + TIME '08:00:00'
+                WHEN p_turno_real = 'B'     THEN p_fecha_inicio + TIME '20:00:00'
+                WHEN p_turno_real = 'A+B'   THEN p_fecha_inicio + TIME '08:00:00'
+                WHEN p_turno_real = 'INTER' THEN (p_fecha_inicio - INTERVAL '1 day') + TIME '20:00:00'
             END AS f_ini_nom,
             CASE 
-                WHEN p_turno_real = 'A'               THEN p_fecha_fin + TIME '20:00:00'
-                WHEN p_turno_real = 'B'               THEN (p_fecha_fin + INTERVAL '1 day') + TIME '08:00:00'
-                WHEN p_turno_real IN ('A+B', 'INTER') THEN (p_fecha_fin + INTERVAL '1 day') + TIME '08:00:00'
+                WHEN p_turno_real = 'A'     THEN p_fecha_fin + TIME '20:00:00'
+                WHEN p_turno_real = 'B'     THEN (p_fecha_fin + INTERVAL '1 day') + TIME '08:00:00'
+                WHEN p_turno_real = 'A+B'   THEN (p_fecha_fin + INTERVAL '1 day') + TIME '08:00:00'
+                WHEN p_turno_real = 'INTER' THEN p_fecha_fin + TIME '20:00:00'
             END AS f_fin_nom
         FROM parametros_evaluados
     ),
@@ -48,7 +50,7 @@ WITH parametros AS (
             REPLACE(UPPER(TRIM(s.dim_name_equipment)), '-', '') AS equipo_id,
             CASE 
                 WHEN REPLACE(UPPER(TRIM(s.dim_name_equipment)), '-', '') IN (
-                    'T11','T12','T13','T15','T16','T17','T18','T19','T20','T21','T23','T24'
+                    'T11','T12','T13','T15','T16','T17','T18','T19','T20','T21','T22','T23','T24'
                 ) THEN 'FLOTA CAT 775'
                 WHEN REPLACE(UPPER(TRIM(s.dim_name_equipment)), '-', '') IN ('T83','T86') THEN 'FLOTA CAT 777'
                 ELSE 'OTRAS FLOTAS'
@@ -63,7 +65,7 @@ WITH parametros AS (
         WHERE s.fact_datetime_start_date < v.f_fin
           AND (s.fact_datetime_end_date > v.f_ini OR s.fact_datetime_end_date IS NULL)
           AND REPLACE(UPPER(TRIM(s.dim_name_equipment)), '-', '') IN (
-              'T11','T12','T13','T15','T16','T17','T18','T19','T20','T21','T23','T24','T83','T86'
+              'T11','T12','T13','T15','T16','T17','T18','T19','T20','T21','T22','T23','T24','T83','T86'
           )
     ),
     tiempos_equipos AS (
@@ -98,7 +100,7 @@ WITH parametros AS (
         SELECT 
             CASE 
                 WHEN REPLACE(UPPER(TRIM(eq.dim_name_equipment)), '-', '') IN (
-                    'T11','T12','T13','T15','T16','T17','T18','T19','T20','T21','T23','T24'
+                    'T11','T12','T13','T15','T16','T17','T18','T19','T20','T21','T22','T23','T24'
                 ) THEN 'FLOTA CAT 775'
                 WHEN REPLACE(UPPER(TRIM(eq.dim_name_equipment)), '-', '') IN ('T83','T86') THEN 'FLOTA CAT 777'
                 ELSE 'OTRAS FLOTAS'
@@ -115,23 +117,34 @@ WITH parametros AS (
         WHERE tm.fact_datetime_start_time_traveling_empty >= v.f_ini
           AND tm.fact_datetime_start_time_traveling_empty < v.f_fin
           AND REPLACE(UPPER(TRIM(eq.dim_name_equipment)), '-', '') IN (
-              'T11','T12','T13','T15','T16','T17','T18','T19','T20','T21','T23','T24','T83','T86'
+              'T11','T12','T13','T15','T16','T17','T18','T19','T20','T21','T22','T23','T24','T83','T86'
           )
         GROUP BY 1
+    ),
+    detalle_flota AS (
+        SELECT
+            COALESCE(tf.flota, tt.flota) AS flota,
+            COALESCE(tf.hrs_nom, 0.0) AS hrs_nom,
+            COALESCE(tf.hrs_disp, 0.0) AS hrs_disp,
+            COALESCE(tf.hrs_op, 0.0) AS hrs_op,
+            COALESCE(tf.hrs_ef, 0.0) AS hrs_ef,
+            COALESCE(tf.hrs_reserva, 0.0) AS hrs_reserva,
+            COALESCE(tt.ton_real, 0.0) AS ton_real
+        FROM tiempos_flota tf
+        FULL OUTER JOIN tonelaje_transporte tt
+            ON tf.flota = tt.flota
     )
     SELECT 
-        COALESCE(tf.flota, 'TOTAL TRANSPORTE') AS flota,
-        COALESCE(SUM(tf.hrs_nom), 0.0) AS hrs_nom,
-        COALESCE(SUM(tf.hrs_disp), 0.0) AS hrs_disp,
-        COALESCE(SUM(tf.hrs_op), 0.0) AS hrs_op,
-        COALESCE(SUM(tf.hrs_ef), 0.0) AS hrs_ef,
-        COALESCE(SUM(tf.hrs_reserva), 0.0) AS hrs_reserva,
-        COALESCE(SUM(tt.ton_real), 0.0) AS ton_real,
-        ROUND(COALESCE((SUM(tf.hrs_disp) / NULLIF(SUM(tf.hrs_nom), 0.0)) * 100.0, 0.0), 1) AS df_real_pct,
-        ROUND(COALESCE((SUM(tf.hrs_ef) / NULLIF(SUM(tf.hrs_disp), 0.0)) * 100.0, 0.0), 1) AS utbd_real_pct,
-        ROUND(COALESCE(SUM(tt.ton_real) / NULLIF(SUM(tf.hrs_ef), 0.0), 0.0), 1) AS rend_efectivo_real
-    FROM tiempos_flota tf
-    LEFT JOIN tonelaje_transporte tt 
-        ON tf.flota = tt.flota
-    GROUP BY ROLLUP(tf.flota)
-    ORDER BY tf.flota NULLS LAST;
+        COALESCE(df.flota, 'TOTAL TRANSPORTE') AS flota,
+        COALESCE(SUM(df.hrs_nom), 0.0) AS hrs_nom,
+        COALESCE(SUM(df.hrs_disp), 0.0) AS hrs_disp,
+        COALESCE(SUM(df.hrs_op), 0.0) AS hrs_op,
+        COALESCE(SUM(df.hrs_ef), 0.0) AS hrs_ef,
+        COALESCE(SUM(df.hrs_reserva), 0.0) AS hrs_reserva,
+        COALESCE(SUM(df.ton_real), 0.0) AS ton_real,
+        ROUND(COALESCE((SUM(df.hrs_disp) / NULLIF(SUM(df.hrs_nom), 0.0)) * 100.0, 0.0), 1) AS df_real_pct,
+        ROUND(COALESCE((SUM(df.hrs_ef) / NULLIF(SUM(df.hrs_disp), 0.0)) * 100.0, 0.0), 1) AS utbd_real_pct,
+        ROUND(COALESCE(SUM(df.ton_real) / NULLIF(SUM(df.hrs_ef), 0.0), 0.0), 1) AS rend_efectivo_real
+    FROM detalle_flota df
+    GROUP BY ROLLUP(df.flota)
+    ORDER BY df.flota NULLS LAST;

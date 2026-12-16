@@ -1,13 +1,23 @@
 # Entorno virtual y cachés de Python
 venv/
+.venv/
 __pycache__/
 *.pyc
 .pytest_cache/
+
+# Variables de entorno y secretos
+.env
+.env.*
+!.env.example
 
 # Configuración de IDE y SO
 .vscode/
 .idea/
 .DS_Store
 
-# Archivos de datos o temporales (opcional si no deseas subir .parquet pesados)
-# data/*.parquet
+# Archivos temporales, dumps y empaquetados
+proyecto_completo.txt
+encoding_project.txt
+*.zip
+data/staging/
+data/logs/

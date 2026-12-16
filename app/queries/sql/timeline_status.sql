@@ -7,7 +7,7 @@ WITH raw_events AS (
             LEAST(COALESCE(s.fact_datetime_end_date, %s), %s) AS fin_efectivo
         FROM public.status s
         WHERE REPLACE(UPPER(TRIM(s.dim_name_equipment)), '-', '') IN %s
-          AND s.dim_name_equipment <> 'RX181'
+          AND s.dim_name_equipment NOT IN ('RX181', 'NG02')
           AND s.fact_datetime_start_date < %s
           AND (s.fact_datetime_end_date > %s OR s.fact_datetime_end_date IS NULL)
     )

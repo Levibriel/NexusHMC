@@ -1,5 +1,5 @@
 WITH horas_turno AS (
-        SELECT generate_series(0, 11) AS h_idx
+        SELECT generate_series(0, %s) AS h_idx
     ),
     bloques AS (
         SELECT 

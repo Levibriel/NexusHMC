@@ -23,14 +23,18 @@
             <div>
                 <p class="px-2 text-[10px] font-semibold text-slate-400 uppercase tracking-wider mb-2 font-sans">Reportes Hora a Hora</p>
                 <nav class="space-y-1.5 text-xs font-semibold font-sans">
-                    <button onclick="SPA.loadView('monitoreo')" id="btn-nav-monitoreo" class="nav-btn w-full flex items-center space-x-2.5 px-3 py-2.5 rounded-lg transition-all bg-hmcYellow text-hmcDark shadow-md font-sans">
+                    <a href="/?view=monitoreo" onclick="if(!event.ctrlKey && !event.metaKey && !event.shiftKey){ event.preventDefault(); SPA.loadView('monitoreo'); }" id="btn-nav-monitoreo" class="nav-btn w-full flex items-center space-x-2.5 px-3 py-2.5 rounded-lg transition-all bg-hmcYellow text-hmcDark shadow-md font-sans">
                         <i data-lucide="activity" class="w-4 h-4 text-hmcDark"></i>
                         <span>Monitoreo Hora a Hora</span>
-                    </button>
-                    <button onclick="SPA.loadView('periodo')" id="btn-nav-periodo" class="nav-btn w-full flex items-center space-x-2.5 px-3 py-2.5 rounded-lg transition-all hover:bg-slate-800 hover:text-white text-slate-300 font-sans">
+                    </a>
+                    <a href="/?view=periodo" onclick="if(!event.ctrlKey && !event.metaKey && !event.shiftKey){ event.preventDefault(); SPA.loadView('periodo'); }" id="btn-nav-periodo" class="nav-btn w-full flex items-center space-x-2.5 px-3 py-2.5 rounded-lg transition-all hover:bg-slate-800 hover:text-white text-slate-300 font-sans">
                         <i data-lucide="calendar" class="w-4 h-4"></i>
                         <span>Consulta por Período</span>
-                    </button>
+                    </a>
+                    <a href="/?view=agente" onclick="if(!event.ctrlKey && !event.metaKey && !event.shiftKey){ event.preventDefault(); SPA.loadView('agente'); }" id="btn-nav-agente" class="nav-btn w-full flex items-center space-x-2.5 px-3 py-2.5 rounded-lg transition-all hover:bg-slate-800 hover:text-white text-slate-300 font-sans">
+                        <i data-lucide="bot" class="w-4 h-4"></i>
+                        <span>Nexus AI (Beta)</span>
+                    </a>
                 </nav>
             </div>
         </div>

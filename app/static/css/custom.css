@@ -1,0 +1,131 @@
+/* Estilos modernos HMC para tablas Tabulator (Modo Claro y Oscuro) */
+.tabulator {
+    border: none !important;
+    background-color: transparent !important;
+    font-family: 'Inter', sans-serif !important;
+    font-size: 12px !important;
+}
+
+.tabulator .tabulator-header {
+    background-color: #0B2545 !important;
+    color: #ffffff !important;
+    border-bottom: 1px solid #1e3a5f !important;
+    font-size: 10px !important;
+    font-weight: 700 !important;
+    text-transform: uppercase !important;
+    letter-spacing: 0.04em !important;
+}
+
+.dark .tabulator .tabulator-header {
+    background-color: #0f172a !important;
+    border-bottom-color: #1e293b !important;
+}
+
+.tabulator .tabulator-header .tabulator-col {
+    background-color: transparent !important;
+    border-right: 1px solid rgba(255, 255, 255, 0.08) !important;
+    padding: 4px 6px !important;
+}
+
+.tabulator .tabulator-header .tabulator-col:hover {
+    background-color: rgba(255, 255, 255, 0.08) !important;
+}
+
+.tabulator .tabulator-tableholder .tabulator-table {
+    background-color: transparent !important;
+    color: #334155 !important;
+}
+
+.dark .tabulator .tabulator-tableholder .tabulator-table {
+    color: #cbd5e1 !important;
+}
+
+.tabulator-row {
+    background-color: #ffffff !important;
+    border-bottom: 1px solid #f1f5f9 !important;
+    min-height: 34px !important;
+}
+
+.tabulator-row.tabulator-row-even {
+    background-color: #f8fafc !important;
+}
+
+.tabulator-row:hover {
+    background-color: #eff6ff !important;
+}
+
+.dark .tabulator-row {
+    background-color: #0f172a !important;
+    border-bottom-color: #1e293b !important;
+}
+
+.dark .tabulator-row.tabulator-row-even {
+    background-color: #131c31 !important;
+}
+
+.dark .tabulator-row:hover {
+    background-color: #1e293b !important;
+}
+
+.tabulator-row .tabulator-cell {
+    border-right: none !important;
+    padding: 8px 10px !important;
+}
+
+.tabulator .tabulator-footer {
+    background-color: #f8fafc !important;
+    border-top: 1px solid #e2e8f0 !important;
+    padding: 8px 12px !important;
+}
+
+.dark .tabulator .tabulator-footer {
+    background-color: #0f172a !important;
+    border-top-color: #1e293b !important;
+}
+
+.tabulator .tabulator-footer .tabulator-page {
+    border-radius: 6px !important;
+    border: 1px solid #cbd5e1 !important;
+    background-color: #ffffff !important;
+    color: #334155 !important;
+    font-weight: 600 !important;
+    font-size: 11px !important;
+    padding: 3px 8px !important;
+    margin: 0 2px !important;
+}
+
+.tabulator .tabulator-footer .tabulator-page.active {
+    background-color: #0B2545 !important;
+    border-color: #0B2545 !important;
+    color: #ffffff !important;
+}
+
+.dark .tabulator .tabulator-footer .tabulator-page {
+    background-color: #1e293b !important;
+    border-color: #334155 !important;
+    color: #cbd5e1 !important;
+}
+
+.dark .tabulator .tabulator-footer .tabulator-page.active {
+    background-color: #FFC800 !important;
+    border-color: #FFC800 !important;
+    color: #07182E !important;
+}
+
+/* Skeleton Loaders con efecto Shimmer */
+@keyframes nexus-skeleton-shimmer {
+    0% { background-position: 200% 0; }
+    100% { background-position: -200% 0; }
+}
+
+.nexus-skeleton {
+    background: linear-gradient(90deg, #e2e8f0 25%, #f1f5f9 50%, #e2e8f0 75%);
+    background-size: 200% 100%;
+    animation: nexus-skeleton-shimmer 1.5s infinite linear;
+    border-radius: 0.5rem;
+}
+
+.dark .nexus-skeleton {
+    background: linear-gradient(90deg, #1e293b 25%, #334155 50%, #1e293b 75%);
+    background-size: 200% 100%;
+}

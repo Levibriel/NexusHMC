@@ -9,7 +9,7 @@ WITH ultimos_estados AS (
             ) AS rn
         FROM public.status s
         WHERE s.fact_datetime_start_date <= %s
-          AND s.dim_name_equipment <> 'RX181'
+          AND s.dim_name_equipment NOT IN ('RX181', 'NG02')
     )
     SELECT eq_clean, categoria_asarco, razon_falla
     FROM ultimos_estados

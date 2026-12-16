@@ -1,43 +1,106 @@
 <!-- app/static/components/header.html -->
-<header class="bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 px-4 py-2.5 flex flex-col sm:flex-row items-center justify-between gap-3 z-10 flex-shrink-0 shadow-sm">
-    <div class="flex items-center space-x-2.5 w-full sm:w-auto justify-between sm:justify-start">
-        <button onclick="toggleSidebar()" class="text-slate-600 dark:text-slate-300 hover:text-hmcYellow p-1 rounded-md transition hidden md:block">
-            <i data-lucide="panel-left" class="w-5 h-5"></i>
+<header class="bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 px-3 md:px-4 py-2.5 flex flex-wrap items-center justify-between gap-3 sticky top-0 z-30 transition-colors">
+
+    <!-- Sección Izquierda: Título Dinámico y Badge de Período -->
+    <div class="flex items-center gap-2.5">
+        <button onclick="toggleSidebar()" class="md:hidden p-1.5 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer">
+            <i data-lucide="menu" class="w-4 h-4"></i>
         </button>
-        <span id="current-view-title" class="text-sm md:text-base font-bold text-hmcBlue dark:text-white tracking-tight font-sans">Monitoreo Hora a Hora</span>
-        <span class="bg-blue-50 dark:bg-blue-950/50 text-blue-700 dark:text-blue-300 text-[11px] font-semibold px-2 py-0.5 rounded-full border border-blue-200 dark:border-blue-900 flex-shrink-0 font-sans">Fase 15 B •</span>
+
+        <div class="flex flex-wrap items-center gap-2">
+            <span id="header-view-title" class="text-sm md:text-base font-extrabold text-slate-800 dark:text-white tracking-tight">
+                Monitoreo Hora a Hora
+            </span>
+            <span id="header-periodo-badge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-[#0B2545]/10 text-[#0B2545] dark:bg-[#FFC800]/15 dark:text-[#FFC800]">
+                Fase 15 B •
+            </span>
+        </div>
     </div>
 
-    <!-- Selector de Turno y Fecha -->
-    <div class="flex flex-wrap items-center gap-2 bg-slate-50 dark:bg-slate-800/60 p-1.5 rounded-lg border border-slate-200 dark:border-slate-700 w-full sm:w-auto">
-        <div class="flex items-center space-x-1 px-1.5">
-            <i data-lucide="calendar" class="w-3.5 h-3.5 text-slate-400"></i>
-            <input type="date" id="query-date" class="bg-transparent text-[11px] font-semibold text-slate-700 dark:text-slate-200 focus:outline-none">
+    <!-- Sección Central: Controles Contextuales por Vista -->
+    <div class="flex items-center gap-2">
+
+        <!-- Controles Vista Hora a Hora -->
+        <div id="header-controls-horahora" class="flex flex-wrap items-center gap-2">
+            <div class="flex items-center gap-1.5 bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-lg px-2.5 py-1.5">
+                <i data-lucide="calendar" class="w-3.5 h-3.5 text-[#0B2545] dark:text-[#FFC800]"></i>
+                <input 
+                    type="date" 
+                    id="query-date" 
+                    class="bg-transparent text-xs font-bold text-slate-800 dark:text-slate-100 focus:outline-none cursor-pointer"
+                />
+            </div>
+
+            <div class="hidden sm:block h-5 w-px bg-slate-200 dark:bg-slate-700"></div>
+
+            <div class="flex items-center gap-1.5 bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-lg px-2.5 py-1.5">
+                <i data-lucide="clock" class="w-3.5 h-3.5 text-[#0B2545] dark:text-[#FFC800]"></i>
+                <select 
+                    id="query-shift" 
+                    class="bg-transparent text-xs font-bold text-slate-800 dark:text-slate-100 focus:outline-none cursor-pointer"
+                >
+                    <option value="A" selected>Turno A</option>
+                    <option value="B">Turno B</option>
+                    <option value="BOTH">Turno A + B</option>
+                    <option value="INTER">Interturno (B + A)</option>
+                </select>
+            </div>
+
+            <button 
+                id="btn-load-data" 
+                onclick="loadShiftData()" 
+                class="bg-[#0B2545] hover:bg-[#133863] dark:bg-[#FFC800] dark:hover:bg-[#e6b400] text-white dark:text-[#07182E] text-xs font-bold px-3 py-1.5 rounded-lg flex items-center gap-1.5 transition-colors shadow-sm cursor-pointer disabled:opacity-60"
+            >
+                <i id="btn-load-icon" data-lucide="refresh-cw" class="w-3.5 h-3.5 text-[#FFC800] dark:text-[#07182E]"></i>
+                <span id="btn-load-text">Cargar</span>
+            </button>
         </div>
-        <div class="h-3 w-px bg-slate-300 dark:bg-slate-700"></div>
-        <div class="flex items-center space-x-1 px-1.5">
-            <label class="text-[10px] font-bold text-slate-500 uppercase">Turno:</label>
-            <select id="query-shift" class="bg-transparent text-[11px] font-semibold text-hmcBlue dark:text-amber-400 focus:outline-none cursor-pointer">
-                <option value="A" selected>Turno A</option>
-                <option value="B">Turno B</option>
-                <option value="BOTH">Turno A + B</option>
-            </select>
+
+        <!-- Controles Vista Período -->
+        <div id="header-controls-periodo" class="hidden flex-wrap items-center gap-2">
+            <div class="flex items-center gap-1.5 bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-lg px-2.5 py-1.5">
+                <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Desde:</span>
+                <input 
+                    type="date" 
+                    id="periodo-fecha-inicio" 
+                    class="bg-transparent text-xs font-bold text-slate-800 dark:text-slate-100 focus:outline-none cursor-pointer"
+                />
+            </div>
+
+            <div class="hidden sm:block h-5 w-px bg-slate-200 dark:bg-slate-700"></div>
+
+            <div class="flex items-center gap-1.5 bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-lg px-2.5 py-1.5">
+                <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Hasta:</span>
+                <input 
+                    type="date" 
+                    id="periodo-fecha-fin" 
+                    class="bg-transparent text-xs font-bold text-slate-800 dark:text-slate-100 focus:outline-none cursor-pointer"
+                />
+            </div>
+
+            <button 
+                id="btn-consultar-periodo" 
+                onclick="PeriodoModule.cargarDatos()" 
+                class="bg-[#0B2545] hover:bg-[#133863] dark:bg-[#FFC800] dark:hover:bg-[#e6b400] text-white dark:text-[#07182E] text-xs font-bold px-3 py-1.5 rounded-lg flex items-center gap-1.5 transition-colors shadow-sm cursor-pointer disabled:opacity-60"
+            >
+                <i id="btn-periodo-icon" data-lucide="search" class="w-3.5 h-3.5 text-[#FFC800] dark:text-[#07182E]"></i>
+                <span id="btn-periodo-text">Consultar</span>
+            </button>
         </div>
-        <button id="btn-load-data" onclick="loadShiftData()" class="bg-hmcBlue dark:bg-amber-400 dark:text-hmcDark hover:bg-[#07182E] text-white px-2.5 py-1 rounded-md text-[11px] font-bold transition shadow-sm flex items-center space-x-1.5 min-w-[75px] justify-center">
-            <i data-lucide="refresh-cw" id="btn-load-icon" class="w-3 h-3"></i>
-            <span id="btn-load-text">Cargar</span>
-        </button>
+
     </div>
 
-    <!-- Controles y Monitoreo de Freshness de BD -->
-    <div class="hidden xl:flex items-center space-x-2">
-        <div class="flex items-center space-x-1.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-md px-2.5 py-1 text-[11px] text-slate-600 dark:text-slate-300 font-medium font-sans">
-            <i data-lucide="clock" class="w-3.5 h-3.5 text-slate-400"></i>
+    <!-- Sección Derecha: Reloj en Vivo y Última Sincronización DB -->
+    <div class="flex items-center gap-3 text-xs">
+        <div class="hidden lg:flex items-center gap-1.5 text-slate-600 dark:text-slate-300 font-semibold bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700/80 px-2.5 py-1.5 rounded-lg">
+            <i data-lucide="clock-3" class="w-3.5 h-3.5 text-amber-500"></i>
             <span id="live-clock">--:--:--</span>
         </div>
-        <div class="flex items-center space-x-1.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-md px-2.5 py-1 text-[11px] text-slate-600 dark:text-slate-300 font-medium font-sans" title="Última sincronización con PostgreSQL R4M">
-            <i data-lucide="database" class="w-3.5 h-3.5 text-amber-400"></i>
-            <span>Última Actualización: <strong id="last-db-update" class="text-slate-800 dark:text-white font-bold">--:--:--</strong></span>
+
+        <div title="Última sincronización con PostgreSQL R4M" class="flex items-center gap-1.5 text-slate-600 dark:text-slate-300 bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-200/80 dark:border-emerald-800/50 px-2.5 py-1.5 rounded-lg">
+            <i data-lucide="database" class="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400"></i>
+            <span class="text-[11px]">Última Actualización: <strong id="last-db-update" class="font-bold text-slate-800 dark:text-slate-100">--:--:--</strong></span>
         </div>
     </div>
+
 </header>

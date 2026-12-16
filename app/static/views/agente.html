@@ -1,0 +1,152 @@
+<!-- app/static/views/agente.html -->
+<style>
+@keyframes nexus-shimmer {
+    0% { background-position: 150% 0; }
+    100% { background-position: -150% 0; }
+}
+.nexus-shimmer-text {
+    background: linear-gradient(90deg, #94a3b8 0%, #64748b 35%, #0f172a 50%, #64748b 65%, #94a3b8 100%);
+    background-size: 220% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    animation: nexus-shimmer 1.8s infinite linear;
+    transition: opacity 0.2s ease;
+}
+.dark .nexus-shimmer-text {
+    background: linear-gradient(90deg, #64748b 0%, #94a3b8 35%, #f8fafc 50%, #94a3b8 65%, #64748b 100%);
+    background-size: 220% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+}
+</style>
+<div class="flex flex-col gap-4 max-w-5xl mx-auto w-full">
+
+    <!-- Cabecera del Agente -->
+    <div class="bg-white dark:bg-slate-900 rounded-xl shadow-sm border border-slate-200 dark:border-slate-800 p-4 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-white border border-slate-200 p-1 flex items-center justify-center shadow-sm">
+                <img src="/static/img/HMC.png" alt="Nexus AI" class="w-full h-full object-contain">
+            </div>
+            <div>
+                <h2 class="text-sm md:text-base font-extrabold text-slate-800 dark:text-white">
+                    Nexus AI (Beta)
+                </h2>
+                <p class="text-xs text-slate-500 dark:text-slate-400">
+                    Asistente operacional exclusivo para producción, flota, cumplimiento y ciclos de Fase 15 B.
+                </p>
+            </div>
+        </div>
+        <div class="flex items-center gap-2 flex-wrap">
+            <button
+                type="button"
+                onclick="AgenteModule.limpiarChat()"
+                class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 dark:text-slate-200 dark:border-slate-700 flex items-center gap-1 transition cursor-pointer"
+                title="Iniciar nueva conversación limpia"
+            >
+                <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+                <span>Nueva consulta</span>
+            </button>
+            <button
+                type="button"
+                onclick="AgenteModule.abrirGuiaPrompts()"
+                class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 dark:bg-amber-950/40 dark:text-amber-300 dark:border-amber-800 flex items-center gap-1 transition cursor-pointer"
+                title="Ver qué puedes preguntarle a Nexus AI"
+            >
+                <i data-lucide="help-circle" class="w-3.5 h-3.5"></i>
+                <span>¿Qué puedo preguntar?</span>
+            </button>
+            <span id="agente-modo-badge" class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300">
+                Modo: Operacional
+            </span>
+        </div>
+    </div>
+
+    <!-- Chips de Preguntas Rápidas -->
+    <div class="flex flex-wrap gap-2">
+        <button onclick="AgenteModule.enviarRapida('¿Cuál es el estado de la flota y qué equipos están en mantención?')" class="px-3 py-1.5 rounded-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:border-[#FFC800] transition cursor-pointer">
+            Estado de flota y mantenciones
+        </button>
+        <button onclick="AgenteModule.enviarRapida('¿Cómo va el acumulado de producción y cumplimiento de la semana y el mes?')" class="px-3 py-1.5 rounded-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:border-[#FFC800] transition cursor-pointer">
+            Cumplimiento semana y mes
+        </button>
+        <button onclick="AgenteModule.enviarRapida('Resumen de ciclos, distancias y velocidades Origen-Destino de los últimos 7 días')" class="px-3 py-1.5 rounded-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:border-[#FFC800] transition cursor-pointer">
+            Ciclos Origen - Destino (7d)
+        </button>
+    </div>
+
+    <!-- Historial de Chat -->
+    <div id="agente-chat-messages" class="bg-white dark:bg-slate-900 rounded-xl shadow-sm border border-slate-200 dark:border-slate-800 p-4 h-[420px] overflow-y-auto flex flex-col gap-3">
+        <div class="flex items-start gap-2.5 max-w-[85%]">
+            <div class="w-8 h-8 rounded-lg bg-white border border-slate-200 p-0.5 flex items-center justify-center flex-shrink-0 shadow-sm">
+                <img src="/static/img/HMC.png" alt="Nexus AI" class="w-full h-full object-contain">
+            </div>
+            <div class="bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-100 rounded-xl rounded-tl-none px-3.5 py-2.5 text-xs leading-relaxed">
+                Hola, soy <strong>Nexus AI (Beta)</strong>. Puedo responder consultas operacionales sobre tonelaje, cumplimiento vs plan, disponibilidad de flota, rendimiento y perfiles Origen-Destino.
+            </div>
+        </div>
+    </div>
+
+    <!-- Input de Consulta -->
+    <form onsubmit="AgenteModule.enviarFormulario(event)" class="flex items-center gap-2">
+        <input
+            type="text"
+            id="agente-input"
+            placeholder="Ej: ¿Cuántos CAEX están disponibles hoy? / ¿Cuál es el cumplimiento del mes?"
+            class="flex-1 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl px-4 py-2.5 text-xs font-medium text-slate-800 dark:text-slate-100 focus:outline-none focus:border-[#0B2545] dark:focus:border-[#FFC800]"
+        />
+        <button
+            type="submit"
+            id="agente-btn-enviar"
+            class="bg-[#0B2545] hover:bg-[#133863] dark:bg-[#FFC800] dark:hover:bg-[#e6b400] text-white dark:text-[#07182E] px-4 py-2.5 rounded-xl text-xs font-bold flex items-center gap-1.5 transition cursor-pointer disabled:opacity-60"
+        >
+            <i data-lucide="send" class="w-3.5 h-3.5"></i>
+            <span>Enviar</span>
+        </button>
+    </form>
+
+    <!-- Popup / Modal de Prompts Sugeridos -->
+    <div id="agente-prompts-modal" onclick="if (event.target === this) AgenteModule.cerrarGuiaPrompts()" class="fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-2xl max-w-2xl w-full max-h-[85vh] flex flex-col overflow-hidden">
+            <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-3">
+                <div class="flex items-center gap-3">
+                    <div class="w-9 h-9 rounded-xl bg-white border border-slate-200 p-1 flex items-center justify-center shadow-sm">
+                        <img src="/static/img/HMC.png" alt="Nexus AI" class="w-full h-full object-contain">
+                    </div>
+                    <div>
+                        <h3 id="agente-prompts-titulo" class="text-sm font-extrabold text-slate-800 dark:text-white">
+                            ¿Qué puedo preguntar? — Nexus AI (Beta)
+                        </h3>
+                        <p id="agente-prompts-subtitulo" class="text-[11px] text-slate-500 dark:text-slate-400">
+                            Asistente operacional exclusivo de Minera Michilla (Fase 15 B)
+                        </p>
+                    </div>
+                </div>
+                <button type="button" onclick="AgenteModule.cerrarGuiaPrompts()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+
+            <div class="p-5 overflow-y-auto flex flex-col gap-4">
+                <div class="rounded-xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/70 px-3.5 py-2.5 flex items-start gap-2.5">
+                    <i data-lucide="shield-alert" class="w-4 h-4 text-amber-600 dark:text-amber-400 flex-shrink-0 mt-0.5"></i>
+                    <p id="agente-prompts-aviso" class="text-[11px] leading-relaxed text-amber-900 dark:text-amber-200 font-medium"></p>
+                </div>
+
+                <div id="agente-prompts-body" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+            </div>
+
+            <div class="px-5 py-3 border-t border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/80 flex flex-wrap items-center justify-between gap-3">
+                <label class="flex items-center gap-2 text-xs text-slate-600 dark:text-slate-300 cursor-pointer select-none">
+                    <input type="checkbox" id="agente-prompts-no-mostrar" class="rounded border-slate-300 text-[#0B2545] focus:ring-[#FFC800]" />
+                    <span>No volver a mostrar automáticamente</span>
+                </label>
+                <button type="button" onclick="AgenteModule.cerrarGuiaPrompts()" class="bg-[#0B2545] hover:bg-[#133863] dark:bg-[#FFC800] dark:hover:bg-[#e6b400] text-white dark:text-[#07182E] px-4 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer">
+                    Entendido, ir al chat
+                </button>
+            </div>
+        </div>
+    </div>
+
+</div>

@@ -1,0 +1,71 @@
+{
+  "titulo": "Ejemplos de preguntas — Nexus AI (Beta)",
+  "subtitulo": "Agente IA operacional especializado en Minera Michilla (Fase 15 B)",
+  "aviso_alcance": "Nexus AI es un Agente de IA operacional especializado: además de consultar datos reales y planificados de Nexus HMC, puede cruzar indicadores, analizar causas de desvíos, comparar flotas y entregar recomendaciones operacionales. Su alcance es exclusivo de la operación minera (no responde clima, noticias ni temas generales).",
+  "categorias": [
+    {
+      "nombre": "Balance y Proyección del Turno",
+      "icono": "trending-up",
+      "prompts": [
+        {
+          "texto": "¿Cómo vamos a cerrar el turno de hoy? Muestra los eventos críticos e impactos principales",
+          "enviar_directo": true
+        },
+        {
+          "texto": "¿Cuál es el acumulado de producción y cumplimiento de la semana y el mes?",
+          "enviar_directo": true
+        },
+        {
+          "texto": "Explícame el modelo de tiempos ASARCO y qué categorías afectan la DF y la UEBD",
+          "enviar_directo": true
+        }
+      ]
+    },
+    {
+      "nombre": "Flotas y Equipos (Individual / Modelo)",
+      "icono": "truck",
+      "prompts": [
+        {
+          "texto": "¿Cuál es el CAEX con menor disponibilidad en diciembre?",
+          "enviar_directo": true
+        },
+        {
+          "texto": "Compara disponibilidad, UEBD y rendimiento entre flota WA600 y CAT 992 en el mes",
+          "enviar_directo": true
+        },
+        {
+          "texto": "Muéstrame la disponibilidad día a día del T17 en lo que va del mes",
+          "enviar_directo": false
+        }
+      ]
+    },
+    {
+      "nombre": "Estado Actual y Mantenciones",
+      "icono": "wrench",
+      "prompts": [
+        {
+          "texto": "¿Cuál es el estado de la flota y qué equipos están en mantención ahora?",
+          "enviar_directo": true
+        },
+        {
+          "texto": "¿Cuál es el último estado y motivo de detención del cargador L04?",
+          "enviar_directo": false
+        }
+      ]
+    },
+    {
+      "nombre": "Producción, Leyes y Origen-Destino",
+      "icono": "map-pin",
+      "prompts": [
+        {
+          "texto": "Resumen de mineral, marginal, lastre y ley CuT real vs plan del mes",
+          "enviar_directo": true
+        },
+        {
+          "texto": "Top 5 rutas Origen-Destino con mayor tonelaje y su tiempo de ciclo en los últimos 7 días",
+          "enviar_directo": true
+        }
+      ]
+    }
+  ]
+}

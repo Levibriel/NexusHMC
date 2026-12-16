@@ -19,14 +19,16 @@ WITH parametros AS (
     ventana_base AS (
         SELECT 
             CASE 
-                WHEN p_turno_real = 'A'               THEN p_fecha_inicio + TIME '08:00:00'
-                WHEN p_turno_real = 'B'               THEN p_fecha_inicio + TIME '20:00:00'
-                WHEN p_turno_real IN ('A+B', 'INTER') THEN p_fecha_inicio + TIME '08:00:00'
+                WHEN p_turno_real = 'A'     THEN p_fecha_inicio + TIME '08:00:00'
+                WHEN p_turno_real = 'B'     THEN p_fecha_inicio + TIME '20:00:00'
+                WHEN p_turno_real = 'A+B'   THEN p_fecha_inicio + TIME '08:00:00'
+                WHEN p_turno_real = 'INTER' THEN (p_fecha_inicio - INTERVAL '1 day') + TIME '20:00:00'
             END AS f_ini_nom,
             CASE 
-                WHEN p_turno_real = 'A'               THEN p_fecha_fin + TIME '20:00:00'
-                WHEN p_turno_real = 'B'               THEN (p_fecha_fin + INTERVAL '1 day') + TIME '08:00:00'
-                WHEN p_turno_real IN ('A+B', 'INTER') THEN (p_fecha_fin + INTERVAL '1 day') + TIME '08:00:00'
+                WHEN p_turno_real = 'A'     THEN p_fecha_fin + TIME '20:00:00'
+                WHEN p_turno_real = 'B'     THEN (p_fecha_fin + INTERVAL '1 day') + TIME '08:00:00'
+                WHEN p_turno_real = 'A+B'   THEN (p_fecha_fin + INTERVAL '1 day') + TIME '08:00:00'
+                WHEN p_turno_real = 'INTER' THEN p_fecha_fin + TIME '20:00:00'
             END AS f_fin_nom
         FROM parametros_evaluados
     ),
@@ -53,7 +55,7 @@ WITH parametros AS (
             )) / 3600.0 AS duracion_hrs
         FROM public.status s
         CROSS JOIN ventana v
-        WHERE REPLACE(UPPER(TRIM(s.dim_name_equipment)), '-', '') IN ('L02','L03', 'L04', 'L05', 'L06')
+        WHERE REPLACE(UPPER(TRIM(s.dim_name_equipment)), '-', '') IN ('L02', 'L03', 'L04', 'L05', 'L06')
           AND s.dim_name_equipment <> 'RX181'
           AND s.fact_datetime_start_date < v.f_fin
           AND (s.fact_datetime_end_date > v.f_ini OR s.fact_datetime_end_date IS NULL)
@@ -90,20 +92,32 @@ WITH parametros AS (
           AND REPLACE(UPPER(TRIM(eq.dim_name_equipment)), '-', '') IN ('L02', 'L03', 'L04', 'L05', 'L06')
         GROUP BY 
             REPLACE(UPPER(TRIM(eq.dim_name_equipment)), '-', '')
+    ),
+    detalle_carguio AS (
+        SELECT
+            COALESCE(tc.equipo_id, tg.equipo_id) AS equipo_id,
+            COALESCE(tc.hrs_nom, v.h_nom_equipo) AS hrs_nom,
+            COALESCE(tc.hrs_disp, 0.0) AS hrs_disp,
+            COALESCE(tc.hrs_op, 0.0) AS hrs_op,
+            COALESCE(tc.hrs_ef, 0.0) AS hrs_ef,
+            COALESCE(tc.hrs_reserva, 0.0) AS hrs_reserva,
+            COALESCE(tg.ton_real, 0.0) AS ton_real
+        FROM tiempos_carguio tc
+        FULL OUTER JOIN tonelaje_carguio tg
+            ON tc.equipo_id = tg.equipo_id
+        CROSS JOIN ventana v
     )
     SELECT 
-        COALESCE(tc.equipo_id, 'TOTAL CARGUIO') AS equipo,
-        COALESCE(SUM(tc.hrs_nom), 0.0) AS hrs_nom,
-        COALESCE(SUM(tc.hrs_disp), 0.0) AS hrs_disp,
-        COALESCE(SUM(tc.hrs_op), 0.0) AS hrs_op,
-        COALESCE(SUM(tc.hrs_ef), 0.0) AS hrs_ef,
-        COALESCE(SUM(tc.hrs_reserva), 0.0) AS hrs_reserva,
-        COALESCE(SUM(tg.ton_real), 0.0) AS ton_real,
-        ROUND(COALESCE((SUM(tc.hrs_disp) / NULLIF(SUM(tc.hrs_nom), 0.0)) * 100.0, 0.0), 1) AS df_real_pct,
-        ROUND(COALESCE((SUM(tc.hrs_ef) / NULLIF(SUM(tc.hrs_disp), 0.0)) * 100.0, 0.0), 1) AS utbd_real_pct,
-        ROUND(COALESCE(SUM(tg.ton_real) / NULLIF(SUM(tc.hrs_ef), 0.0), 0.0), 1) AS rend_efectivo_real
-    FROM tiempos_carguio tc
-    LEFT JOIN tonelaje_carguio tg 
-        ON tc.equipo_id = tg.equipo_id
-    GROUP BY ROLLUP(tc.equipo_id)
-    ORDER BY tc.equipo_id NULLS LAST;
+        COALESCE(dc.equipo_id, 'TOTAL CARGUIO') AS equipo,
+        COALESCE(SUM(dc.hrs_nom), 0.0) AS hrs_nom,
+        COALESCE(SUM(dc.hrs_disp), 0.0) AS hrs_disp,
+        COALESCE(SUM(dc.hrs_op), 0.0) AS hrs_op,
+        COALESCE(SUM(dc.hrs_ef), 0.0) AS hrs_ef,
+        COALESCE(SUM(dc.hrs_reserva), 0.0) AS hrs_reserva,
+        COALESCE(SUM(dc.ton_real), 0.0) AS ton_real,
+        ROUND(COALESCE((SUM(dc.hrs_disp) / NULLIF(SUM(dc.hrs_nom), 0.0)) * 100.0, 0.0), 1) AS df_real_pct,
+        ROUND(COALESCE((SUM(dc.hrs_ef) / NULLIF(SUM(dc.hrs_disp), 0.0)) * 100.0, 0.0), 1) AS utbd_real_pct,
+        ROUND(COALESCE(SUM(dc.ton_real) / NULLIF(SUM(dc.hrs_ef), 0.0), 0.0), 1) AS rend_efectivo_real
+    FROM detalle_carguio dc
+    GROUP BY ROLLUP(dc.equipo_id)
+    ORDER BY dc.equipo_id NULLS LAST;
